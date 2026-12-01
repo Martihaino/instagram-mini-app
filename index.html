@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Mini App</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #fafafa;
+  color: #111;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: white;
+  padding: 18px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+header span {
+  font-size: 22px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-around;
+  padding: 14px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+
+nav button {
+  border: none;
+  background: none;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.page {
+  display: none;
+  padding-bottom: 80px;
+}
+
+.page.active {
+  display: block;
+}
+
+.post {
+  background: white;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #ddd;
+}
+
+.post-header {
+  padding: 14px;
+  font-weight: bold;
+}
+
+.post img {
+  width: 100%;
+  max-height: 450px;
+  object-fit: cover;
+  display: block;
+}
+
+.post-actions {
+  padding: 12px;
+}
+
+.like {
+  border: none;
+  background: none;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.caption {
+  padding: 0 12px 15px;
+}
+
+.profile {
+  text-align: center;
+  padding: 30px 15px;
+}
+
+.avatar {
+  width: 95px;
+  height: 95px;
+  border-radius: 50%;
+  background: #d62976;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  margin: auto auto 15px;
+}
+
+.upload {
+  padding: 25px;
+}
+
+.upload input {
+  margin: 20px 0;
+}
+
+.upload button {
+  background: #d62976;
+  color: white;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+#preview {
+  width: 100%;
+  margin-top: 15px;
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: white;
+  border-top: 1px solid #ddd;
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Instagram</div>
+  <span>♡</span>
+</header>
+
+<nav>
+  <button onclick="showPage('home')">🏠</button>
+  <button onclick="showPage('upload')">➕</button>
+  <button onclick="showPage('profile')">👤</button>
+</nav>
+
+<section id="home" class="page active">
+
+  <div class="post">
+    <div class="post-header">📸 Welcome to Instagram Mini</div>
+    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900" alt="Nature">
+    <div class="post-actions">
+      <button class="like" onclick="toggleLike(this)">♡</button>
+    </div>
+    <div class="caption">
+      <b>instamini</b> Welcome to your new Instagram-style app! 🎉
+    </div>
+  </div>
+
+  <div class="post">
+    <div class="post-header">🌍 Explore</div>
+    <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900" alt="Portrait">
+    <div class="post-actions">
+      <button class="like" onclick="toggleLike(this)">♡</button>
+    </div>
+    <div class="caption">
+      <b>instamini</b> Share beautiful moments.
+    </div>
+  </div>
+
+</section>
+
+<section id="upload" class="page">
+  <div class="upload">
+    <h2>Create a Post</h2>
+    <p>Choose a photo from your device.</p>
+
+    <input type="file" accept="image/*" onchange="previewImage(event)">
+
+    <img id="preview" style="display:none">
+
+    <p id="uploadMessage"></p>
+
+    <button onclick="publishPost()">Preview Post</button>
+  </div>
+</section>
+
+<section id="profile" class="page">
+  <div class="profile">
+    <div class="avatar">👤</div>
+    <h2 id="username">Instagram User</h2>
+    <p>Your Mini App profile</p>
+    <br>
+    <p>Welcome to your profile!</p>
+  </div>
+</section>
+
+<footer>
+  Instagram Mini App · Built for Telegram
+</footer>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  const user = tg.initDataUnsafe.user;
+  document.getElementById("username").textContent =
+    user.first_name || "Instagram User";
+}
+
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  document.getElementById(page).classList.add("active");
+}
+
+function toggleLike(button) {
+  button.textContent =
+    button.textContent === "♡" ? "❤️" : "♡";
+}
+
+let selectedImage = "";
+
+function previewImage(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Please choose an image under 5MB.");
+    return;
+  }
+
+  selectedImage = URL.createObjectURL(file);
+
+  const preview = document.getElementById("preview");
+  preview.src = selectedImage;
+  preview.style.display = "block";
+
+  document.getElementById("uploadMessage").textContent =
+    "Photo selected successfully!";
+}
+
+function publishPost() {
+  if (!selectedImage) {
+    alert("Please select a photo first.");
+    return;
+  }
+
+  const post = document.createElement("div");
+  post.className = "post";
+
+  post.innerHTML = `
+    <div class="post-header">📸 Your new post</div>
+    <img src="${selectedImage}" alt="Your photo">
+    <div class="post-actions">
+      <button class="like" onclick="toggleLike(this)">♡</button>
+    </div>
+    <div class="caption">Your photo preview</div>
+  `;
+
+  document.getElementById("home").prepend(post);
+
+  document.getElementById("preview").style.display = "none";
+  document.getElementById("uploadMessage").textContent = "";
+  selectedImage = "";
+
+  showPage("home");
+  alert("Your post preview has been added!");
+}
+
+</script>
+
+</body>
+</html>
